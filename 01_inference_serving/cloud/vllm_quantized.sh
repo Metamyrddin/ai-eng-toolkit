@@ -8,4 +8,5 @@
 # Replace MODEL with a real quantized repo that you have checked exists on the Hugging Face Hub.
 set -euo pipefail
 MODEL="${1:?pass the HF id of a quantized checkpoint}"
+# Why --gpu-memory-utilization is 0.90: see the section "GPU memory use" in 01_inference_serving/cloud/README.md.
 vllm serve "$MODEL" --port 8000 --gpu-memory-utilization 0.90

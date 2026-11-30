@@ -11,6 +11,7 @@
 #   e.g. ./vllm_serve.sh Qwen/Qwen2.5-7B-Instruct 1 8000
 set -euo pipefail
 MODEL="${1:-Qwen/Qwen2.5-7B-Instruct}"; TP="${2:-1}"; PORT="${3:-8000}"
+# Why --gpu-memory-utilization is 0.90: see the section "GPU memory use" in 01_inference_serving/cloud/README.md.
 exec vllm serve "$MODEL" \
   --tensor-parallel-size "$TP" \
   --gpu-memory-utilization 0.90 \
