@@ -4,6 +4,7 @@ area.
 
 More technical notes:
 Verify every URL cited in the toolkit's docs/code: HTTP status must be 200 (after redirects).
+A link is cut off at the first backslash, and a link that contains a dollar sign is skipped.
 
 For arXiv links we ALSO fetch the paper title and check it against `tools/references.json` (a map arxiv-id -> distinctive title
 words that I expect). A mismatch means a wrong citation. Output: tools/url_check_report.json + exit code 1 on any failure.
@@ -18,25 +19,40 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-URL_RE = re.compile(r"https?://[^\s)>\]\"'`,]+")
+# The pattern stops at the first backslash, so an escaped newline is not treated as part of the link.
+URL_RE = re.compile(r"https?://[^\s)>\]\"'`,\\]+")
 SKIP_PARTS = (".venv", ".hf_cache", ".bin", "node_modules", "outputs", "results", "cache", "data", "__pycache__", ".git", ".pytest_cache")
-IGNORE = ("localhost", "127.0.0.1", "HOST", "example.com", "<", "{", "pypi.org/simple", "download.pytorch.org", "abetlen.github.io/llama-cpp-python/whl",
+# A dollar sign is a shell or template placeholder, so those links are skipped, just like < and {.
+IGNORE = ("localhost", "127.0.0.1", "HOST", "example.com", "<", "{", "$", "pypi.org/simple", "download.pytorch.org", "abetlen.github.io/llama-cpp-python/whl",
           "api.github.com", "github.com/ggml-org/llama.cpp/releases/download", "huggingface.co/api", "www.python.org/ftp")
+
+
+def extract_urls(text):
+    """Pull every web link out of one piece of text and return them as a list.
+
+    A link is cut off at the first backslash, so an escaped newline never becomes part of the
+    address. Trailing punctuation, such as a period, is then removed. A link that contains a
+    dollar sign is skipped, because that sign is a shell or template placeholder filled in later.
+    """
+    found = []
+    for u in URL_RE.findall(text):
+        u = u.rstrip(".;:*_")
+        if any(i in u for i in IGNORE):
+            continue
+        found.append(u)
+    return found
 
 
 def collect():
     """Find every web link in the repository's text files and return them with the files where
-    they appear.
+    they appear. The links in each file are chosen by extract_urls.
     """
     urls: dict = {}
     for p in ROOT.rglob("*"):
         if p.is_file() and p.suffix in {".md", ".py", ".sh", ".ps1", ".yaml", ".txt", ".json"} and not any(s in p.parts for s in SKIP_PARTS):
             if p.name in ("references.json", "url_check_report.json"):
                 continue
-            for u in URL_RE.findall(p.read_text(errors="ignore")):
-                u = u.rstrip(".;:*_")
-                if any(i in u for i in IGNORE):
-                    continue
+            for u in extract_urls(p.read_text(errors="ignore")):
                 urls.setdefault(u, []).append(str(p.relative_to(ROOT)))
     return urls
 
