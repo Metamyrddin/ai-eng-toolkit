@@ -51,6 +51,8 @@ cd 01_inference_serving && python kv_cache_demo.py   # Runs your first experimen
 
 You need Python 3.10 or newer. We used Python 3.13 on the original Linux build. The GitHub Actions jobs use Python 3.12.
 
+The core toolkit still runs on Python 3.10, but Python 3.11 or newer is recommended. The newest PEFT, version 0.22.0, needs Python 3.11 or newer. PEFT is the library that area 4 uses for post-training, which means extra training after a model is already built. On Python 3.10, pip quietly installs an older PEFT instead. Pip is the program that installs Python packages. The newest vLLM, version 0.36.0, builds its wheels for Python 3.11 or newer. A wheel is a prebuilt package that pip downloads. Those wheels are used on the area 1 cloud path. The PEFT notes are at <https://github.com/huggingface/peft/releases/tag/v0.22.0>. The vLLM notes are at <https://github.com/vllm-project/vllm/releases/tag/v0.36.0>.
+
 If `.venv` is missing, `bash tools/healthcheck.sh` prints a short note and builds it, then continues the checks. On Linux and macOS the build uses `bash setup.sh`. On Windows Git Bash the build uses `setup.ps1`. The first build can take several minutes, because it downloads packages and models. It also downloads the llama.cpp programs. If `.venv` is already there, the health check does not build it again. If the build fails, the script stops with a clear message and a non-zero exit code. It does not keep going and then fail with `python: command not found`.
 
 ## Quick start on Windows
