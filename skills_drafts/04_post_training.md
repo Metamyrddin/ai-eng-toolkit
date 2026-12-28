@@ -25,6 +25,7 @@ python reward_model_sketch.py         # Trains a Bradley-Terry reward model.
 - The test set has 200 problems, so the 95 percent interval is about plus or minus 7 points. Smaller differences are not evidence.
 - The comparison between rejection-sampling data and template data is not controlled, because the two runs saw different numbers of examples. Draw no conclusion about which method is better.
 - QLoRA needs bitsandbytes and a CUDA GPU, so it is UNTESTED.
+- PEFT v0.22.0 needs Python 3.11 or newer. PEFT is the Hugging Face library that this area uses for LoRA, which trains a small extra set of weights instead of the whole model. On Python 3.10, pip silently installs an older PEFT. Pip is the program that installs Python packages. The release notes are at <https://github.com/huggingface/peft/releases/tag/v0.22.0>.
 
 ## General traps that apply to every area
 
